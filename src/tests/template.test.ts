@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
-import { sections } from "../conf";
+import { isParam, sections, splitFields } from "../conf";
 import { denyStrings, parseEnv, type PrivateLayer } from "../private";
 import { build, GENERATED_HEADER, readTemplate, render, ROOT } from "../template";
 
@@ -103,4 +103,41 @@ test("all-hybrid 开启时 wifi-assist 须关闭，关闭 all-hybrid 后可单�
   expect(hybridConflict("[General]\nwifi-assist = true\nall-hybrid = true\n")).toHaveLength(1);
   expect(hybridConflict("[General]\nwifi-assist = true\nall-hybrid = false\n")).toEqual([]);
   expect(hybridConflict(readTemplate())).toEqual([]);
+});
+
+// 旧写法：Surge 仍能读、surge-cli -c 也放行，但已失效或已改名（出处见 Surge 手册各段）。查到新的往这里加一行
+const LEGACY: { section: RegExp; key: string; value?: string; hint: string }[] = [
+  { section: /^Proxy Group$/, key: "url", hint: "策略组的 url 已无效，测试地址用 [General] 的 proxy-test-url 或策略的 test-url" },
+  { section: /^General$/, key: "ipv6-vif", value: "off", hint: "旧值，改用 disabled" },
+  { section: /^General$/, key: "doh-server", hint: "已改名 encrypted-dns-server" },
+  { section: /^General$/, key: "doh-follow-outbound-mode", hint: "已改名 encrypted-dns-follow-outbound-mode" },
+  { section: /^General$/, key: "doh-skip-cert-verification", hint: "已改名 encrypted-dns-skip-cert-verification" },
+  { section: /^General$/, key: "use-default-policy-if-wifi-not-primary", hint: "已改为 subnet-exp-wifi-always-match，含义取反" },
+  { section: /^Tailscale /, key: "accept-incoming", hint: "已改名 allow-peer-access" },
+];
+
+function legacySyntax(conf: string): string[] {
+  const found: string[] = [];
+  for (const [name, lines] of sections(conf)) {
+    const legacy = LEGACY.filter((l) => l.section.test(name));
+    if (!legacy.length) continue;
+    // 策略组的参数在行内（名称 = 类型, 成员..., key = value），其余段一行一个 key = value
+    const pairs = lines.flatMap((line) =>
+      (name === "Proxy Group" ? splitFields(line.slice(line.indexOf("=") + 1)).filter(isParam) : [line]).map((f) => [
+        f.slice(0, f.indexOf("=")).trim(),
+        f.slice(f.indexOf("=") + 1).trim(),
+        line,
+      ]),
+    );
+    for (const [key, value, line] of pairs)
+      for (const l of legacy)
+        if (l.key === key && (l.value === undefined || l.value === value)) found.push(`[${name}] ${line}\n  → ${l.hint}`);
+  }
+  return found;
+}
+
+test("不用已失效或已改名的旧写法", () => {
+  expect(legacySyntax('[General]\nipv6-vif = off\n[Proxy Group]\nA = fallback, "B", url = http://x, interval = 300\n[Tailscale t]\naccept-incoming = true\n')).toHaveLength(3);
+  expect(legacySyntax("[General]\nipv6-vif = disabled\n[Proxy Group]\nA = fallback, B, interval = 300\n")).toEqual([]);
+  expect(legacySyntax(readTemplate())).toEqual([]);
 });
