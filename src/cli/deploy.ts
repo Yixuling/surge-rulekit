@@ -1,14 +1,11 @@
 // bun run deploy [--force]
 // 渲染 → surge-cli 校验 → 检查 iCloud 配置是否在 UI / iOS 上被改过 → 覆盖 → 记录基准 → reload
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import { driftReference, normalize } from "../normalize";
-import { build, DIST, ROOT } from "../template";
+import { BASELINE, PROFILE, readIfExists, semanticDiff } from "../drift";
+import { driftReference } from "../normalize";
+import { build, DIST } from "../template";
 
-const PROFILE =
-  process.env.SURGE_PROFILE ?? join(homedir(), "Library/Mobile Documents/iCloud~com~nssurge~inc/Documents/Surge.conf");
-const BASELINE = join(ROOT, "private/state/last-deploy.conf");
 const SURGE = "/Applications/Surge.app/Contents/Applications/surge-cli";
 
 function run(cmd: string[], stdin?: string) {
@@ -37,15 +34,15 @@ const check = run([SURGE, "-c", DIST]);
 if (!check.ok) fail(`surge-cli 校验未通过，未部署：\n${check.output}`);
 
 if (existsSync(PROFILE)) {
-  const reference = driftReference(readFileSync(PROFILE, "utf8"), existsSync(BASELINE) ? readFileSync(BASELINE, "utf8") : undefined, conf);
+  const current = readFileSync(PROFILE, "utf8");
+  const reference = driftReference(current, readIfExists(BASELINE), conf);
   if (reference !== undefined) {
-    const current = normalize(readFileSync(PROFILE, "utf8"));
-    const diffFile = join(ROOT, "dist", "reference.normalized");
-    writeFileSync(diffFile, normalize(reference));
-    console.error(run(["diff", "-u", "--label", "预期", "--label", "iCloud 当前", diffFile, "-"], current).output);
-    rmSync(diffFile);
+    console.error(semanticDiff(reference, current, "预期", "iCloud 当前"));
     if (!process.argv.includes("--force")) {
-      fail("iCloud 里的配置与预期不一致（多半在 UI 或 iOS 上改过），以上为语义差异。\n先把要保留的改动回填进模板或 private/，再用 bun run deploy --force 覆盖。");
+      fail(
+        "iCloud 里的配置与预期不一致（多半在 UI 或 iOS 上改过），以上为语义差异。\n" +
+          "先把要保留的改动回填进模板或 private/（bun run drift 可确认是否已全部回填），再用 bun run deploy --force 覆盖。",
+      );
     }
     console.warn("已指定 --force，覆盖上述差异");
   }

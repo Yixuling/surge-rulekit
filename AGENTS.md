@@ -7,7 +7,7 @@ Surge 个人配置与规则库。用法见 README（面向使用者）与 `docs/
 - 改配置只改 `Surge.tpl.conf` 或 `private/`，改完依次跑 `bun run render`、`bun test`、`surge-cli -c` 逐个校验 `dist/Surge.conf` 与根目录的 `Surge-*.conf`（render 不检查 Surge 语法）。`dist/` 是产物，勿手改
 - render 同时在根目录生成三份公开配置 `Surge-Single.conf`、`Surge-Dual.conf`、`Surge-Merged.conf`（单机场、双机场分开订阅、双机场合并订阅），由 `src/public.ts` 从模板转换、提交入库、勿手改。改模板后连同这三份一起提交，`bun test` 会检查两者同步；转换按模板原文匹配，模板措辞变了导致匹配不上时 render 直接报错，按报错同步 `src/public.ts`
 - **`bun run deploy` 必须先征得用户同意**：它会改写 iCloud 里正在运行的 `Surge.conf`（Mac 与 iOS 共用）并重载
-- deploy 因漂移停下，说明 UI 或 iOS 上改过配置：先把要保留的部分回填进模板，再用 `--force`
+- 查 UI 或 iOS 上改过什么用 `bun run drift`（只读，滤掉 UI 保存造成的格式改写，只留语义差异）。deploy 因漂移停下时，先把要保留的部分回填进模板或 `private/`，drift 第二段确认已回填后再用 `--force`
 - 新增模板变量时，同步在 `private.example/` 里加示例值，否则 CI 失败。改过 `private/` 后执行 `bun run private:backup`（需要 `op` 已登录）
 - `rules/`、`icons/` 通过 raw URL 引用：推送后 Surge 按外部资源的 `update-interval`（默认 86400 秒）自动刷新，最多滞后 24 小时；要立即生效执行 `surge-cli external-resource update all`
 - `surge-scripts/` 放 Surge 执行的 JS 脚本，同样经 raw URL 引用（`script-update-interval` 默认 86400 秒）。脚本不含私有值，私有参数经 `argument` 写在 `private/snippets/`。新增或改名脚本要先推送再 deploy，否则 Surge 下载 404；改了脚本要立即生效执行 `surge-cli reload`
@@ -42,7 +42,7 @@ surge-cli 实测行为（官方文档没写）：`test-policy` 对订阅节点�
 
 ## 代码与风格
 
-- 源码：`src/template.ts` 渲染与产物头部、`src/conf.ts` 配置读取（分段与规则行，检查器与规范化都经它读，不各自解析）、`src/order.ts` 顺序约束、`src/references.ts` 策略引用检查、`src/public.ts` 公开配置转换、`src/normalize.ts` 规范化与漂移判断、`src/private.ts` 私有层与扫描清单、`src/cli/` 命令入口、`src/tests/` 测试
+- 源码：`src/template.ts` 渲染与产物头部、`src/conf.ts` 配置读取（分段与规则行，检查器与规范化都经它读，不各自解析）、`src/order.ts` 顺序约束、`src/references.ts` 策略引用检查、`src/public.ts` 公开配置转换、`src/normalize.ts` 规范化与漂移判断、`src/drift.ts` iCloud 配置路径与语义 diff、`src/private.ts` 私有层与扫描清单、`src/cli/` 命令入口、`src/tests/` 测试
 - 模板等号按块（空行分隔）对齐，由 `src/tests/template.test.ts` 检查；行内参数列（如 `icon-url`）也对齐，这一项靠人工
 - `scripts/` 运行在 macOS 自带 bash 3.2：变量后紧跟中文写 `${var}`，不用关联数组
 - 提交信息遵循 Conventional Commits，subject 用中文

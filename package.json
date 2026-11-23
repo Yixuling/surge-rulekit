@@ -5,6 +5,7 @@
   "scripts": {
     "render": "bun src/cli/render.ts",
     "deploy": "bun src/cli/deploy.ts",
+    "drift": "bun src/cli/drift.ts",
     "audit": "bun src/cli/audit.ts",
     "test": "bun test",
     "private:backup": "bash scripts/private-backup.sh",

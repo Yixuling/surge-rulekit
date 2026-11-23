@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { semanticDiff } from "../drift";
 import { driftReference, normalize } from "../normalize";
 
 // 取自 Surge UI 保存前后的真实差异
@@ -53,4 +54,11 @@ test("漂移：UI 只改格式不算，语义变化算；无基准时与本次�
   expect(driftReference(changed, handWritten, "")).toBe(handWritten);
   expect(driftReference(uiSaved, undefined, handWritten)).toBeUndefined();
   expect(driftReference(changed, undefined, handWritten)).toBe(handWritten);
+});
+
+test("semanticDiff 忽略格式差异，只列语义差异", () => {
+  expect(semanticDiff("[General]\na = 1\nb = 2\n", "[General]\nb=2\n# x\na=1\n", "A", "B")).toBe("");
+  const d = semanticDiff("[General]\na = 1\n", "[General]\na = 2\n", "A", "B");
+  expect(d).toContain("-a=1");
+  expect(d).toContain("+a=2");
 });
