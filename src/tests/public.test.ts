@@ -20,5 +20,5 @@ for (const p of PROFILES) {
 test("单机场版只剩一家机场", () => {
   const conf = buildProfile(PROFILES.find((p) => p.file === "Surge-Single.conf")!);
   expect(conf).not.toContain("机场B");
-  expect(conf).toMatch(/^🌀 🇭🇰 HongKong += fallback, "🇭🇰 HongKong \| 机场", +url/m);
+  expect(conf).toMatch(/^🌀 🇭🇰 HongKong += fallback, "🇭🇰 HongKong \| 机场", +interval/m);
 });
