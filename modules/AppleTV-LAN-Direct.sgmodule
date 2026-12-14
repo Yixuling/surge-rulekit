@@ -1,0 +1,8 @@
+#!name=Apple TV 内网直连
+#!desc=指定的内网网段绕过 Surge 虚拟网卡直连，让 HomeKit 配件换端口时 Apple TV 能立刻收到「端口已关闭」。只在 tvOS 上生效：iPhone、Mac 在外常要靠这一段进 Surge 回家。
+#!requirement=SYSTEM = 'tvOS'
+#!arguments=LAN_CIDR:192.168.0.0/16
+#!arguments-desc=要绕过 Surge 的内网网段，只填一个 CIDR，按自家网络修改
+
+[General]
+tun-excluded-routes = %APPEND% {{{LAN_CIDR}}}
