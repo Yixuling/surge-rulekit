@@ -10,7 +10,7 @@
 
 <img src="icons/AdsPower.png" width="36" alt="AdsPower"> <img src="icons/Apple.png" width="36" alt="Apple"> <img src="icons/AI.png" width="36" alt="AI"> <img src="icons/ArcDia.png" width="36" alt="Arc & Dia"> <img src="icons/DeepL.png" width="36" alt="DeepL"> <img src="icons/Disney.png" width="36" alt="Disney+"> <img src="icons/GitHub.png" width="36" alt="GitHub"> <img src="icons/Google.png" width="36" alt="Google"> <img src="icons/JetBrains.png" width="36" alt="JetBrains"> <img src="icons/Netflix.png" width="36" alt="Netflix"> <img src="icons/PayPal.png" width="36" alt="PayPal"> <img src="icons/Twitter.png" width="36" alt="X"> <img src="icons/Telegram.png" width="36" alt="Telegram"> <img src="icons/Speedtest.png" width="36" alt="Speedtest"> <img src="icons/WeChat.png" width="36" alt="WeChat"> <img src="icons/YouTube.png" width="36" alt="YouTube">
 
-[下载现成配置](#下载现成配置) • [引用规则集与图标](#直接引用规则集与图标) • [规则集](#规则集) • [路由架构](#路由架构) • [自己维护](#自己维护)
+[下载现成配置](#下载现成配置) • [引用规则集与图标](#直接引用规则集与图标) • [规则集](#规则集) • [模块](#模块) • [路由架构](#路由架构) • [自己维护](#自己维护)
 
 </div>
 
@@ -85,6 +85,20 @@ Netflix = select, Proxy, DIRECT, icon-url = https://raw.githubusercontent.com/Yi
 | [`JetBrains.list`](rules/JetBrains.list) | JetBrains 全家（IDE、Toolbox、插件市场、AI、团队工具），补全上游列表后替代它 |
 | [`GlobalExtra.list`](rules/GlobalExtra.list) | Global 列表未收录、实测落到兜底规则的常用境外服务 |
 | [`Guard.list`](rules/Guard.list) | 本机实测的纯追踪域名（拦截）；带跳转、风控、表单功能的追踪不收，拦了会坏功能 |
+
+## 模块
+
+| 模块 | 用途 |
+|---|---|
+| [`AppleTV-LAN-Direct.sgmodule`](modules/AppleTV-LAN-Direct.sgmodule) | Apple TV 访问家里内网时绕过 Surge 直连。流量经过 Surge 时，连接已关闭的端口会显示连接成功，HomeKit 配件换了端口，Apple TV 却迟迟发现不了，配件会显示「无响应」 |
+
+Surge tvOS 读不到 iCloud Drive，所以模块要在 Surge iOS 上装好，再部署到 Apple TV：
+
+1. 在 Surge iOS 里选「从 URL 安装模块」，粘贴 `https://raw.githubusercontent.com/Yixuling/surge-rulekit/refs/heads/main/modules/AppleTV-LAN-Direct.sgmodule`
+2. 编辑模块参数，把 `LAN_CIDR` 改成自家内网网段（默认 `192.168.0.0/16`，只能填一个 CIDR），然后启用
+3. 从 Surge iOS 部署到 Apple TV
+
+生效的那一行带有 `#!TVOS-ONLY`，在 iPhone 上启用也不会影响 iPhone。iPhone 在外回家时，流量要经过 Surge，所以不能在 iPhone 上绕过 Surge。
 
 ## 路由架构
 
