@@ -11,6 +11,7 @@ Surge 个人配置与规则库。用法见 README（面向使用者）与 `docs/
 - 新增模板变量时，同步在 `private.example/` 里加示例值，否则 CI 失败。改过 `private/` 后执行 `bun run private:backup`（需要 `op` 已登录）
 - `rules/`、`icons/` 通过 raw URL 引用：推送后 Surge 按外部资源的 `update-interval`（默认 86400 秒）自动刷新，最多滞后 24 小时；要立即生效执行 `surge-cli external-resource update all`
 - `surge-scripts/` 放 Surge 执行的 JS 脚本，同样经 raw URL 引用（`script-update-interval` 默认 86400 秒）。脚本不含私有值，私有参数经 `argument` 写在 `private/snippets/`。新增或改名脚本要先推送再 deploy，否则 Surge 下载 404；改了脚本要立即生效执行 `surge-cli reload`
+- `modules/` 放公开模块，同样经 raw URL 引用，每个都列进 README「模块」表。私有值写成 `#!arguments` 参数（默认值用通用值，真实值只在设备上填）。只在 tvOS 生效的行用行级 `#!TVOS-ONLY`：tvOS 读不到 iCloud，配置由 iOS 部署过去，模块级 `#!requirement` 在 iOS 上判断会挡掉部署。语法以 manual.nssurge.com 的 `profile/module.html`、`profile/requirement.html` 为准；`surge-cli -c` 不认 `%APPEND%` 与参数占位符，不能用来校验模块，格式由 `src/tests/modules.test.ts` 检查
 - `icons/*.png` 由 `bun run icons` 生成，勿手工出图。重建逐字节可复现，`git status` 里出现的图标就是像素真的变了；换来源或升级版本后要核对图标 diff
 - surge-cli 不在 PATH：`/Applications/Surge.app/Contents/Applications/surge-cli`
 
