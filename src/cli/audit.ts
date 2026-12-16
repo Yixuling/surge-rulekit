@@ -4,7 +4,7 @@
 // 流程与分类约定见 .claude/skills/rule-audit/SKILL.md。测速请求会进入 Surge 的请求记录，先列名单再测速
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT } from "../template";
+import { readTemplate, ROOT } from "../template";
 
 const SURGE = "/Applications/Surge.app/Contents/Applications/surge-cli";
 // 物理网卡：增强模式下默认路由是 utun，绑定物理网卡才能绕过 Surge
@@ -154,7 +154,7 @@ function summary(samples: ([number, number] | undefined)[]): string {
 }
 
 function speed(hosts: string[]) {
-  const listen = readFileSync(join(ROOT, "Surge.tpl.conf"), "utf8").match(/^http-listen\s*=\s*(\S+)/m)?.[1];
+  const listen = readTemplate().match(/^http-listen\s*=\s*(\S+)/m)?.[1];
   if (!listen) throw new Error("模板里找不到 http-listen");
   const time = new Date().toTimeString().slice(0, 5);
   console.log(`当前 ${time}；晚高峰（20–23 点）的结果更有参考价值。直连经 ${IFACE} 绕过 Surge，代理经 ${listen} 按规则出站`);

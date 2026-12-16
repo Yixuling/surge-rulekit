@@ -9,7 +9,7 @@ loglevel = notify
 
 [Proxy Group]
 🚀 Proxy = select, "🌀 HK", include-other-group = "📍 Regions, 📡 Subscription"
-🌀 HK = fallback, "🇭🇰 HK | A", url = http://x/generate_204, interval = 300
+🌀 HK = fallback, "🇭🇰 HK | A", interval = 300
 🇭🇰 HK | A = smart, hidden = 1, include-other-group = A, policy-regex-filter = HK
 📡 Subscription = select, hidden = 1, policy-path = https://x/sub
 A = select, include-other-group = "📡 Subscription", policy-regex-filter = A

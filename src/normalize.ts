@@ -1,11 +1,11 @@
 // 配置规范化，用于 deploy 的漂移比较：抹掉 Surge UI 保存时的格式改写
 // （删注释与空段、改空白与引号、挪动 key=value 参数与规则尾部参数、挪动段的位置），保留规则与成员的先后顺序。
-import { isParam, sections, splitFields } from "./conf";
+import { isParam, LOGIC, sections, splitFields } from "./conf";
 
 // 规则尾部参数（no-resolve、extended-matching 等）的先后无意义，UI 保存时会调换；逻辑规则的子规则含逗号，原样比较
 function normalizeRule(line: string): string {
   const fields = splitFields(line);
-  if (["AND", "OR", "NOT"].includes(fields[0]!)) return fields.join(",");
+  if (LOGIC.includes(fields[0]!)) return fields.join(",");
   const head = fields[0] === "FINAL" ? 2 : 3;
   return [...fields.slice(0, head), ...fields.slice(head).sort()].join(",");
 }

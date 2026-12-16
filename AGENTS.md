@@ -10,7 +10,6 @@ Surge 个人配置与规则库。用法见 README（面向使用者）与 `docs/
 - 查 UI 或 iOS 上改过什么用 `bun run drift`（只读，滤掉 UI 保存造成的格式改写，只留语义差异）。deploy 因漂移停下时，先把要保留的部分回填进模板或 `private/`，drift 第二段确认已回填后再用 `--force`
 - 改过 `private/` 后执行 `bun run private:backup`（需要 `op` 已登录）；deploy 成功后会自动备份一次
 - `rules/`、`icons/` 通过 raw URL 引用：推送后 Surge 按外部资源的 `update-interval`（默认 86400 秒）自动刷新，最多滞后 24 小时；要立即生效执行 `surge-cli external-resource update all`
-- `surge-scripts/` 放 Surge 执行的 JS 脚本，同样经 raw URL 引用（`script-update-interval` 默认 86400 秒）。脚本不含私有值，私有参数经 `argument` 写在 `private/snippets/`。新增或改名脚本要先推送再 deploy，否则 Surge 下载 404；改了脚本要立即生效执行 `surge-cli reload`
 - `modules/` 放公开模块，同样经 raw URL 引用，每个都列进 README「模块」表。私有值写成 `#!arguments` 参数（默认值用通用值，真实值只在设备上填）。只在 tvOS 生效的行用行级 `#!TVOS-ONLY`：tvOS 读不到 iCloud，配置由 iOS 部署过去，模块级 `#!requirement` 在 iOS 上判断会挡掉部署。语法以 manual.nssurge.com 的 `profile/module.html`、`profile/requirement.html` 为准；`surge-cli -c` 不认 `%APPEND%` 与参数占位符，不能用来校验模块，格式由 `src/tests/modules.test.ts` 检查
 - `icons/*.png` 由 `bun run icons` 生成，勿手工出图。重建逐字节可复现，`git status` 里出现的图标就是像素真的变了；换来源或升级版本后要核对图标 diff
 - surge-cli 不在 PATH：`/Applications/Surge.app/Contents/Applications/surge-cli`
@@ -27,7 +26,7 @@ surge-cli 实测行为（官方文档没写）：`test-policy` 对订阅节点�
 
 - **规则顺序**：约束在 `src/order.ts`（`ORDER` 成对约束 + `LEADING_RULE_SETS` 打头规则集（顺序与原因见代码） + `CATCH_ALL` 兜底规则集，所有非 DIRECT 的 RULE-SET 都须在兜底之前）。新增有顺序依赖的规则时，在 `ORDER` 里加一条 `[先, 后, 原因]` 并补测试
 - **策略引用**：`[Rule]` 用到的策略、策略组成员、`include-other-group` 引用的组都须已定义，render 时由 `src/references.ts` 检查（CI 与 fork 没有 surge-cli，不能只靠 deploy 时的校验）
-- **rules/ 格式由测试强制**：`src/tests/rules.test.ts` 检查三行头部、条目写法与尾部换行、每个规则集都列进 README，并核对模板引用的本仓库 `rules/`、`icons/` 文件都存在
+- **rules/ 格式**：三行头部（名称 / 说明 / 来源）加 `# ===== 分组 =====`；条目写成 `DOMAIN-SUFFIX, example.com`。`AppleIntelligence.list` 以 Apple 官方 101555 文档为准。由 `src/tests/rules.test.ts` 检查头部、条目写法、重复与尾部换行，以及每个规则集都列进 README、模板引用的本仓库 `rules/`、`icons/` 文件都存在
 - **策略组选择按组名记忆**：可见组（如 `🚄 Static`、服务组）改名后，引用它的组会丢失当前选择、退回第一项，改名前先告知
 - **候选项顺序**：手写候选项总排在 `include-other-group` 引入项之前，重复项自动去重
 - **补规则不按流量排序**：`bun run audit`（流程见 `.claude/skills/rule-audit`）只用"本月出现过的域名 + `rule match` 命中 + 最近请求的发起应用"。Surge 按域名的流量统计在界面与 CLI 里都乱跳（实测 Surge Mac 6.10.0，空闲域名也在几 KB 与几十 MB 间变动，多次取最大值不收敛），按它排序曾把几乎不用的站点排到前面；也不为求访问频率在本地后台记录请求（等于积累访问记录）。常用与否由用户判断
@@ -38,7 +37,6 @@ surge-cli 实测行为（官方文档没写）：`test-policy` 对订阅节点�
 - **all-hybrid 与 wifi-assist**：开 all-hybrid 时 wifi-assist 须关（手册：前者取代后者的被动切换），由 `src/tests/template.test.ts` 检查
 - **不跨机场合并 Smart 组**：把两家机场合进同一个 Smart 组的方案已经实测否决，两家机场质量档位差太多（数据见 NOTES）。除非格局变化，不要重提
 - **两层路由**：每家机场每个地区一个 Smart 组（直接用正则筛节点），再由 fallback 做跨机场主备。手选节点走服务组里的 `📡 Subscription`
-- **rules/ 格式**：三行头部（名称 / 说明 / 来源）加 `# ===== 分组 =====`；条目写成 `DOMAIN-SUFFIX, example.com`。`AppleIntelligence.list` 以 Apple 官方 101555 文档为准
 - **icons/ 规范**：144×144 透明底，keyline 分三档（圆形 136、方块 126、横长字标 142），染色取脚本里的调色板常量
 
 ## 代码与风格

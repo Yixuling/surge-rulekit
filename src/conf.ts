@@ -25,7 +25,7 @@ export function sections(conf: string): [string, string[]][] {
 // 规则 id 见 GLOSSARY.md；policy 缺失时为 undefined，由调用方决定是否报错
 type Rule = { type: string; id: string; policy: string | undefined; raw: string };
 
-const LOGIC = ["AND", "OR", "NOT"];
+export const LOGIC = ["AND", "OR", "NOT"];
 
 // 第一个 [Rule] 段的规则
 export function rules(conf: string): Rule[] {

@@ -1,8 +1,8 @@
-// rules/ 的格式约定（见 AGENTS.md）与模板对本仓库文件（rules/、icons/、surge-scripts/）的引用
+// rules/ 的格式约定（见 AGENTS.md）与模板对本仓库文件（rules/、icons/）的引用
 import { expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { build, ROOT } from "../template";
+import { readTemplate, ROOT } from "../template";
 
 const RULES = join(ROOT, "rules");
 const files = readdirSync(RULES).filter((f) => f.endsWith(".list")).sort();
@@ -75,21 +75,15 @@ test("AI 规则精确覆盖 Anthropic 依赖，不用宽泛模式接管共享风
   ]) {
     expect(entries.has(entry), `AI.list 不应宽泛接管 ${entry}`).toBe(false);
   }
-  const tpl = readFileSync(join(ROOT, "Surge.tpl.conf"), "utf8");
+  const tpl = readTemplate();
   expect(tpl).toContain("rules/AI.list, AI, no-resolve, extended-matching");
 });
 
 test("模板引用的本仓库 rules/ 与 icons/ 文件都存在，rules/ 里没有模板不引用的文件", () => {
-  const tpl = readFileSync(join(ROOT, "Surge.tpl.conf"), "utf8");
+  const tpl = readTemplate();
   const refs = [...tpl.matchAll(/surge-rulekit\/refs\/heads\/main\/((?:rules|icons)\/[^\s,]+)/g)].map((m) => m[1]!);
   expect(refs.length).toBeGreaterThan(0);
   for (const ref of new Set(refs)) expect(existsSync(join(ROOT, ref)), `模板引用的 ${ref} 不存在`).toBe(true);
   const referenced = new Set(refs.filter((r) => r.startsWith("rules/")).map((r) => r.slice("rules/".length)));
   for (const f of files) expect(referenced.has(f), `rules/${f} 没有被模板引用`).toBe(true);
-});
-
-test("示例私有层经 raw URL 引用的 surge-scripts/ 脚本都存在", () => {
-  const conf = build(join(ROOT, "private.example"));
-  const refs = [...conf.matchAll(/script-path\s*=\s*\S*surge-rulekit\/refs\/heads\/main\/(surge-scripts\/[^,\s]+)/g)].map((m) => m[1]!);
-  for (const ref of refs) expect(existsSync(join(ROOT, ref)), `${ref} 不存在`).toBe(true);
 });

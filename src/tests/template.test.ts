@@ -35,7 +35,7 @@ test("扫描清单只含 SECRET_*、deny.txt 与片段里的域名（script-path
   const deny = denyStrings(
     layer({ SECRET_URL: "https://s.example/x", HTTP_API_KEY: "surge" }, {
       r: "# a.example.com\nDOMAIN, p.example.org, DIRECT",
-      s: 'x = type=dns, script-path=doh-alias.js, argument="target=q.example.net"',
+      s: 'x = type=dns, script-path=dns.js, argument="target=q.example.net"',
     }, ["abc"]),
   );
   expect(deny.sort()).toEqual(["abc", "https://s.example/x", "p.example.org", "q.example.net"]);
