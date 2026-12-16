@@ -37,6 +37,14 @@ test("UI 改写前后语义相等", () => {
   expect(normalize(uiSaved)).toBe(normalize(handWritten));
 });
 
+test("规则尾部参数的先后、段的位置不算语义差异", () => {
+  const a = "[General]\nipv6 = false\n\n[Tailscale t]\nx = 1\n\n[Rule]\nRULE-SET, https://x/AI.list, AI, no-resolve, extended-matching\n";
+  const b = "[Tailscale t]\nx = 1\n\n[General]\nipv6 = false\n\n[Rule]\nRULE-SET,https://x/AI.list,AI,extended-matching,no-resolve\n";
+  expect(normalize(b)).toBe(normalize(a));
+  // 策略不是尾部参数，换了策略仍算不同
+  expect(normalize(a.replace("AI, no-resolve", "DIRECT, no-resolve"))).not.toBe(normalize(a));
+});
+
 test("规则或成员顺序变化视为不同", () => {
   const rules = handWritten.replace(/(RULE-SET.*)\n(FINAL.*)/, "$2\n$1");
   const members = handWritten.replace('"🌀 HK", "🌀 SG"', '"🌀 SG", "🌀 HK"');

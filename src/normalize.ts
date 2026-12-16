@@ -1,10 +1,19 @@
 // 配置规范化，用于 deploy 的漂移比较：抹掉 Surge UI 保存时的格式改写
-// （删注释与空段、改空白与引号、挪动 key=value 参数），保留规则与成员的先后顺序。
+// （删注释与空段、改空白与引号、挪动 key=value 参数与规则尾部参数、挪动段的位置），保留规则与成员的先后顺序。
 import { isParam, sections, splitFields } from "./conf";
+
+// 规则尾部参数（no-resolve、extended-matching 等）的先后无意义，UI 保存时会调换；逻辑规则的子规则含逗号，原样比较
+function normalizeRule(line: string): string {
+  const fields = splitFields(line);
+  if (["AND", "OR", "NOT"].includes(fields[0]!)) return fields.join(",");
+  const head = fields[0] === "FINAL" ? 2 : 3;
+  return [...fields.slice(0, head), ...fields.slice(head).sort()].join(",");
+}
 
 function normalizeLine(section: string, line: string): string {
   const eq = line.indexOf("=");
-  if (section === "Rule" || eq < 0) return splitFields(line).join(",");
+  if (section === "Rule") return normalizeRule(line);
+  if (eq < 0) return splitFields(line).join(",");
   const key = line.slice(0, eq).trim();
   const fields = splitFields(line.slice(eq + 1));
   if (section !== "Proxy" && section !== "Proxy Group") return `${key}=${fields.join(",")}`;
@@ -24,7 +33,9 @@ export function driftReference(current: string, baseline: string | undefined, re
 }
 
 export function normalize(conf: string): string {
-  const out = sections(conf).flatMap(([name, lines]) => {
+  // 段的先后无意义（UI 保存时会挪动 [Tailscale ...] 等段），按段名排序；段首的 #! 指令（段名为空）保持在最前
+  const sorted = sections(conf).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const out = sorted.flatMap(([name, lines]) => {
     const normalized = lines.map((line) => normalizeLine(name, line));
     // [General] 与 [MITM] 键唯一、顺序无意义
     if (["General", "MITM"].includes(name)) normalized.sort();
