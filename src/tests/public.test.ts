@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { misaligned } from "../align";
 import { buildProfile, PROFILES } from "../public";
 import { ROOT } from "../template";
 
@@ -14,6 +15,13 @@ for (const p of PROFILES) {
     const conf = buildProfile(p);
     for (const s of ["🚄 Static", "http-api", "ca-p12", "ca-passphrase", "专线"]) expect(conf).not.toContain(s);
     expect(conf).toContain("# 👇");
+  });
+
+  test(`${p.file} 等号按块对齐，对多数人有副作用的开关默认关闭`, () => {
+    const conf = buildProfile(p);
+    expect(misaligned(conf)).toEqual([]);
+    expect(conf).toMatch(/^all-hybrid += false$/m);
+    expect(conf).toMatch(/^vif-lockdown += false$/m);
   });
 }
 

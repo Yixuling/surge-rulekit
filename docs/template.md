@@ -127,10 +127,10 @@ rules/                自维护规则集
 icons/                策略组图标（由脚本生成）
 surge-scripts/        Surge 脚本（经 raw URL 引用）
 modules/              公开模块（经 raw URL 引用）
-src/                  渲染、公开配置转换、顺序约束、策略引用检查、规范化与私有层读取
-src/cli/              render、deploy、scan、audit 命令入口
+src/                  渲染、公开配置转换、顺序约束、策略引用检查、等号对齐、规范化与私有层读取
+src/cli/              render、deploy、drift、audit、scan 命令入口
 src/tests/            单元测试
-scripts/              图标生成脚本与 git hooks
+scripts/              图标生成、私有层备份脚本与 git hooks
 ```
 
 维护约定与架构决策见 [AGENTS.md](../AGENTS.md)。
