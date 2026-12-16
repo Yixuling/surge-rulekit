@@ -6,7 +6,9 @@ import { build, ROOT } from "../template";
 
 const RULES = join(ROOT, "rules");
 const files = readdirSync(RULES).filter((f) => f.endsWith(".list")).sort();
-const ENTRY = /^(DOMAIN|DOMAIN-SUFFIX|DOMAIN-KEYWORD|DOMAIN-WILDCARD|IP-CIDR|IP-CIDR6|IP-ASN|URL-REGEX|USER-AGENT|PROCESS-NAME), \S+$/;
+// 进程名可含空格（如 AdsPower Global*），可带 include-children；其余类型的值不含空格
+const ENTRY =
+  /^((DOMAIN|DOMAIN-SUFFIX|DOMAIN-KEYWORD|DOMAIN-WILDCARD|IP-CIDR|IP-CIDR6|IP-ASN|URL-REGEX|USER-AGENT), \S+|PROCESS-NAME, [^,\s][^,]*[^,\s](, include-children)?)$/;
 
 test("每个规则集：三行头部、分组标题、条目写法、无重复、单个尾部换行", () => {
   for (const f of files) {

@@ -9,6 +9,7 @@ const APPLE_GLOBAL = "Global 含 apple.com、icloud.com 后缀，Apple 直连规
 
 // 打头的 RULE-SET，须按此顺序排在最前：[规则, 原因]
 export const LEADING_RULE_SETS: [string, string][] = [
+  ["AdsPower.list", "按进程整体分流，环境内全部流量走同一出口，不能被拦截或其他规则集拆走"],
   ["Guard.list", "拦截先于一切分流，追踪域名不能先被其他规则集命中而放行"],
   ["WeChat.list", "微信对出口策略敏感，须先于拦截以外的所有规则集匹配"],
 ];

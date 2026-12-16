@@ -76,6 +76,7 @@ Netflix = select, Proxy, DIRECT, icon-url = https://raw.githubusercontent.com/Yi
 
 | 规则集 | 用途 |
 |---|---|
+| [`AdsPower.list`](rules/AdsPower.list) | AdsPower 客户端与 SunBrowser 内核进程（含子进程，仅 Mac） |
 | [`AI.list`](rules/AI.list) | OpenAI / Anthropic / Gemini 等 AI 服务（含登录验证域名） |
 | [`AppleIntelligence.list`](rules/AppleIntelligence.list) | Apple Intelligence 所需代理域名，与 Apple 官方 [101555](https://support.apple.com/101555) 文档逐条对应 |
 | [`AppleExtra.list`](rules/AppleExtra.list) | 社区 Apple 规则未覆盖的账户 API 与媒体边缘域 |

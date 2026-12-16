@@ -1,0 +1,9 @@
+# AdsPower 规则
+# 说明：AdsPower 指纹浏览器按进程整体分流至 AdsPower 组（仅 Surge Mac，iOS 忽略进程规则）；include-children（Mac 6.13.0+）连同子进程与代其发请求的系统服务一起匹配
+# 来源：自维护，进程名取自本机 Surge 请求列表
+
+# ===== 客户端与浏览器内核 =====
+# 客户端本体
+PROCESS-NAME, AdsPower Global*, include-children
+# SunBrowser 内核：网页请求由其 Helper 子进程发出，须通配
+PROCESS-NAME, SunBrowser*, include-children
