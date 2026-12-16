@@ -37,6 +37,19 @@ test("每个规则集：三行头部、分组标题、条目写法、无重复�
   }
 });
 
+// 同一条目出现在两个规则集里时，排在前面的规则集静默接管，另一处形同虚设
+test("规则集之间无重复条目", () => {
+  const owner = new Map<string, string>();
+  for (const f of files) {
+    for (const line of readFileSync(join(RULES, f), "utf8").split("\n")) {
+      if (!line || line.startsWith("#")) continue;
+      const prev = owner.get(line);
+      expect(prev, `"${line}" 同时出现在 ${prev} 与 ${f}`).toBeUndefined();
+      owner.set(line, f);
+    }
+  }
+});
+
 test("AI 规则精确覆盖 Anthropic 依赖，不用宽泛模式接管共享风控与遥测域", () => {
   const text = readFileSync(join(RULES, "AI.list"), "utf8");
   const entries = new Set(text.split("\n").filter((line) => line && !line.startsWith("#")));

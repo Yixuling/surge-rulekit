@@ -2,7 +2,7 @@
 //   bun run audit                  本月会落到 FINAL 的域名：先触发本地 DNS 解析、再走代理，可点名补规则省掉这次解析
 //   bun run audit --speed 主机...  对比直连与代理的首字节时间（绕过 Surge 直连，各测 4 次取中位数）
 // 流程与分类约定见 .claude/skills/rule-audit/SKILL.md。测速请求会进入 Surge 的请求记录，先列名单再测速
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "../template";
 
@@ -56,6 +56,30 @@ function appsByHost(): Map<string, Set<string>> {
   return map;
 }
 
+// 往轮审计已有结论的域名（否决 / 带功能 / 拿不准）：私有、不入库，格式见文件头注释
+const DECISIONS = join(ROOT, "private", "audit-decisions.txt");
+
+function decisions(): Map<string, string> {
+  if (!existsSync(DECISIONS)) return new Map();
+  const map = new Map<string, string>();
+  for (const line of readFileSync(DECISIONS, "utf8").split("\n")) {
+    if (!line.trim() || line.startsWith("#")) continue;
+    const [domain, verdict] = line.split("\t");
+    if (!domain || !verdict) throw new Error(`${DECISIONS} 格式错误（应为 域名<TAB>结论）：${line}`);
+    map.set(domain.trim(), verdict.trim());
+  }
+  return map;
+}
+
+// 命中本身或任一父域的结论
+function verdictOf(host: string, known: Map<string, string>): string | undefined {
+  const labels = host.split(".");
+  for (let i = 0; i < labels.length - 1; i++) {
+    const v = known.get(labels.slice(i).join("."));
+    if (v) return v;
+  }
+}
+
 // 长名单按行宽折行，便于浏览
 function wrap(items: string[], width = 100) {
   let line = "";
@@ -77,12 +101,19 @@ function list() {
 
   const hosts = monthlyHosts();
   console.error(`对 ${hosts.length} 个域名模拟规则匹配…`);
+  const known = decisions();
   const final: string[] = [];
+  const decided = new Map<string, number>();
   let asn = 0;
+  let total = 0;
   for (const host of hosts) {
     const rule = match(host);
-    if (rule.startsWith("FINAL")) final.push(host);
-    else if (rule.includes("ASN.China.list")) asn++;
+    if (rule.startsWith("FINAL")) {
+      total++;
+      const v = verdictOf(host, known);
+      if (v) decided.set(v, (decided.get(v) ?? 0) + 1);
+      else final.push(host);
+    } else if (rule.includes("ASN.China.list")) asn++;
   }
 
   const apps = appsByHost();
@@ -94,7 +125,12 @@ function list() {
     else for (const app of found) byApp.set(app, [...(byApp.get(app) ?? []), host]);
   }
 
-  console.log(`\n落到 FINAL：${final.length} 个域名`);
+  console.log(`\n落到 FINAL：${total} 个域名，已列出的都没被任何规则命中，无需再查重`);
+  if (!existsSync(DECISIONS)) console.log(`没有 ${DECISIONS}，未剔除往轮已有结论的域名`);
+  else {
+    const counts = [...decided].map(([v, n]) => `${v} ${n}`).join("、") || "0";
+    console.log(`往轮已有结论、已剔除：${counts}（见 private/audit-decisions.txt）；待判断：${final.length} 个`);
+  }
   console.log(`\n最近请求里能对上发起应用的（${final.length - rest.length} 个，说明最近确实在用）：`);
   for (const [app, list] of [...byApp].sort(([a], [b]) => a.localeCompare(b))) console.log(`  ${app}：${list.join(", ")}`);
   console.log(`\n其余（${rest.length} 个，按字母排；常用与否请自行判断）：`);

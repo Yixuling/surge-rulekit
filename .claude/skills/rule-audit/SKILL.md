@@ -15,7 +15,7 @@ description: 审计本机 Surge 流量的规则去向，找出落到 FINAL（先
 bun run audit
 ```
 
-只读，结果只打印：数据覆盖天数、落到 FINAL 的域名（先列能在最近请求里对上发起应用的，按应用分组；其余按字母排）、经 ASN.China 直连的数量。
+只读，结果只打印：数据覆盖天数、落到 FINAL 的域名（先列能在最近请求里对上发起应用的，按应用分组；其余按字母排）、经 ASN.China 直连的数量。往轮已有结论的域名由 `private/audit-decisions.txt` 剔除，只报各结论的个数；名单里的域名都没被任何规则命中，不必再到 `rules/` 查重。
 
 名单**不按流量排序，也不要自己去读流量排序**。Surge 按域名的流量统计在界面和 CLI 里都会乱跳（空闲域名也会在几 KB 与几十 MB 间变动，多次读取取最大值也不收敛），按它排序曾让几乎不用的站点排到前面、误导判断。可靠的只有三样：本月出现过哪些域名、`rule match` 算出的命中规则、最近请求里的发起应用。Surge 也不记录访问次数，所以"常用与否"交给用户判断；不要为了得到频率去后台持续记录请求，那等于在磁盘上积累访问记录。
 
@@ -33,11 +33,11 @@ bun run audit
 
 1. **本机装了什么**：`ls /Applications /Applications/Setapp ~/Applications`、`brew list --cask`、`brew leaves`、`mise ls --current`。已安装应用的官方域名（含更新、同步、插件市场，如 Raycast 的 `raycast-releases.com`、Cursor 的 `open-vsx.org`）是最可靠的候选
 2. **是否主流**：大家都在用的境外服务与开发者文档站，可以作为次一级候选；认不出的不猜
-3. **记忆**：用户以前否决过的不再推荐；用户的工作领域（如常用的语言栈）有助于判断哪些文档站常看
+3. **用户的工作领域**（如常用的语言栈）：有助于判断哪些文档站常看
 
 摆给用户时，第一组放已安装应用的域名（按应用列出），其余各组只列条目，`.invalid` 之类的测试域名和认不出的长尾只报个数。
 
-分类只是给用户的建议，每一条都要用户确认才落地——规则改错的代价是某个服务突然变慢或打不开，而且往往过一阵才被发现。用户否决的条目记进 Claude 的项目记忆（不进仓库），下次别再推荐。
+分类只是给用户的建议，每一条都要用户确认才落地——规则改错的代价是某个服务突然变慢或打不开，而且往往过一阵才被发现。用户确认后，没采纳的条目追加进 `private/audit-decisions.txt`（格式见文件头：否决 / 带功能 / 拿不准），下次名单自动剔除；采纳的不记，写进 `rules/` 后自然不再落到 FINAL。这份文件是 `private/` 里唯一的访问记录片段，只记结论，改后照常提醒备份。
 
 | 类别 | 给用户的建议 |
 |---|---|
@@ -88,7 +88,7 @@ bun run audit --speed 主机...
 1. 把用户确认的条目写进目标文件，一律写 `DOMAIN-SUFFIX, 域名`：`rules/GlobalExtra.list` 每个应用或服务一个分组、标题只写名字；`AI.list`、`JetBrains.list` 放进对应服务的分组；`Guard.list` 按追踪类型分组；私有条目写进 `private/snippets/private-rules.conf`
 2. `bun run render`、`bun test`、`surge-cli -c dist/Surge.conf`
 3. 提交并推送公开文件——Surge 从 raw URL 拉 `rules/`，没推送就部署会拉不到
-4. `bun run deploy` 前征得用户同意（它会改写 Mac 与 iOS 共用的运行配置）；部署后 `surge-cli external-resource update all`，再用 `surge-cli rule match <域名>` 确认不再落到 FINAL
+4. 只改了 `rules/`：跳过 deploy（规则集经 raw URL 引用，运行配置不变）。改了 `private/snippets/` 或模板：`bun run deploy` 前征得用户同意（它会改写 Mac 与 iOS 共用的运行配置）。两种情况最后都执行 `surge-cli external-resource update all`，再用 `surge-cli rule match <域名>` 确认不再落到 FINAL
 5. 改过 `private/` 就提醒用户 `bun run private:backup`
 
 名单本身是访问记录：不要写进仓库、提交信息或临时文件；万一写了临时文件，结束前删掉。
