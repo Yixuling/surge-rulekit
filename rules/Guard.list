@@ -24,6 +24,15 @@ DOMAIN-SUFFIX, smartnews-ads.com
 DOMAIN-SUFFIX, inmobi.com
 DOMAIN-SUFFIX, turn.com
 DOMAIN-SUFFIX, media6degrees.com
+DOMAIN-SUFFIX, hubvisor.io
+DOMAIN-SUFFIX, pbstck.com
+DOMAIN-SUFFIX, gpm-ssp.ru
+DOMAIN-SUFFIX, weborama-tech.ru
+DOMAIN-SUFFIX, mediago.io
+DOMAIN-SUFFIX, vntsm.com
+DOMAIN-SUFFIX, wpadmngr.com
+DOMAIN-SUFFIX, tsyndicate.com
+DOMAIN-SUFFIX, pemsrv.com
 
 # ===== Cookie 同步与人群数据 =====
 DOMAIN-SUFFIX, mathtag.com
@@ -64,6 +73,12 @@ DOMAIN-SUFFIX, umami.is
 DOMAIN-SUFFIX, lrkt-in.com
 DOMAIN-SUFFIX, logr-ingest.com
 DOMAIN-SUFFIX, go-mpulse.net
+DOMAIN-SUFFIX, statcounter.com
+DOMAIN-SUFFIX, yadro.ru
+DOMAIN-SUFFIX, tns-counter.ru
+DOMAIN-SUFFIX, rudderlabs.com
+DOMAIN-SUFFIX, eum-appdynamics.com
+DOMAIN-SUFFIX, emltrk.com
 
 # ===== 代理检测上报 =====
 # 农业银行 App：上报代理/越狱等环境，命中后弹窗强制退出

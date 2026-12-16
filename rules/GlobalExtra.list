@@ -70,11 +70,17 @@ DOMAIN-SUFFIX, wins.cool
 # ===== Mole =====
 DOMAIN-SUFFIX, mole.fit
 
+# ===== App Cleaner =====
+DOMAIN-SUFFIX, nektony.com
+DOMAIN-SUFFIX, app-cleaner.com
+
 # ===== Home Assistant =====
 DOMAIN-SUFFIX, home-assistant.io
 DOMAIN-SUFFIX, nabucasa.com
 DOMAIN-SUFFIX, hacs.xyz
 DOMAIN-SUFFIX, openhomefoundation.org
+DOMAIN-SUFFIX, esphome.io
+DOMAIN-SUFFIX, zigbee2mqtt.io
 
 # ===== Downie / Permute =====
 DOMAIN-SUFFIX, charliemonroe.net
@@ -206,3 +212,72 @@ DOMAIN-SUFFIX, sentry.io
 # ===== Datadog =====
 DOMAIN-SUFFIX, browser-intake-datadoghq.com
 DOMAIN-SUFFIX, datadoghq-browser-agent.com
+
+# ===== openHAB =====
+DOMAIN-SUFFIX, openhab.org
+
+# ===== Homebridge =====
+DOMAIN-SUFFIX, homebridge.io
+
+# ===== WakaTime =====
+DOMAIN-SUFFIX, wakatime.com
+
+# ===== Clerk =====
+DOMAIN-SUFFIX, clerk.com
+
+# ===== Polar =====
+DOMAIN-SUFFIX, polar.sh
+
+# ===== RevenueCat =====
+DOMAIN-SUFFIX, revenuecat.com
+
+# ===== Realm =====
+DOMAIN-SUFFIX, realm.io
+
+# ===== Redocly =====
+DOMAIN-SUFFIX, redoc.ly
+
+# ===== DataTables =====
+DOMAIN-SUFFIX, datatables.net
+
+# ===== incident.io =====
+DOMAIN-SUFFIX, incident.io
+
+# ===== Vercel Blob =====
+DOMAIN-SUFFIX, vercel-storage.com
+
+# ===== Backblaze B2 =====
+DOMAIN-SUFFIX, backblazeb2.com
+
+# ===== Stripe =====
+DOMAIN-SUFFIX, stripeassets.com
+
+# ===== Readwise =====
+DOMAIN-SUFFIX, readwise.io
+
+# ===== iA Writer =====
+DOMAIN-SUFFIX, ia.net
+
+# ===== Substack =====
+DOMAIN-SUFFIX, substackcdn.com
+
+# ===== Flaticon =====
+DOMAIN-SUFFIX, flaticon.com
+
+# ===== IconScout =====
+DOMAIN-SUFFIX, iconscout.com
+
+# ===== Brandfetch =====
+DOMAIN-SUFFIX, brandfetch.io
+
+# ===== MapTiler =====
+DOMAIN-SUFFIX, maptiler.com
+
+# ===== Open-Meteo =====
+DOMAIN-SUFFIX, open-meteo.com
+
+# ===== Ecosia =====
+DOMAIN-SUFFIX, ecosia.org
+
+# ===== Oxford Learner's Dictionaries =====
+DOMAIN-SUFFIX, oxfordlearnersdictionaries.com
