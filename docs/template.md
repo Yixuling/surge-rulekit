@@ -79,7 +79,7 @@ bun run deploy   # 校验、检查漂移后写入 iCloud 并重载
 | 命令 | 作用 |
 |---|---|
 | `bun run render [目录]` | 用私有层（默认 `private/`）渲染模板到 `dist/Surge.conf`，同时在根目录生成公开配置 `Surge-*.conf`，并检查规则顺序 |
-| `bun run deploy [--force]` | 渲染 → `surge-cli` 校验 → 漂移检查 → 写入 iCloud → 重载 |
+| `bun run deploy [--force]` | 渲染 → `surge-cli` 校验 → 漂移检查 → 写入 iCloud → 重载 → 备份 `private/`（装了 `op` 时） |
 | `bun run drift` | 只读：列出 UI / iOS 上改了什么（上次部署 → iCloud 当前）和 deploy 会改什么（iCloud 当前 → 本次渲染），均为去掉格式差异后的语义 diff |
 | `bun run audit [--speed 主机...]` | 只读列出本月落到 FINAL 的域名，供补规则参考；`--speed` 对比指定主机直连与走代理的首字节耗时 |
 | `bun test` | 单元测试（含用 `private.example/` 完整渲染一遍模板） |

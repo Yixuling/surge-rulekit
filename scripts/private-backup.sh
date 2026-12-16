@@ -16,3 +16,4 @@ case "$n" in
   1) op document edit "$title" "$tmp/private.tar.gz" ;;
   *) echo "1Password 里有 ${n} 个名为 ${title} 的文档，先删掉多余的再备份" >&2; exit 1 ;;
 esac
+echo "已备份 private/ 到 1Password：${title}"

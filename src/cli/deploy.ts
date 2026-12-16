@@ -1,5 +1,5 @@
 // bun run deploy [--force]
-// 渲染 → surge-cli 校验 → 检查 iCloud 配置是否在 UI / iOS 上被改过 → 覆盖 → 记录基准 → reload
+// 渲染 → surge-cli 校验 → 检查 iCloud 配置是否在 UI / iOS 上被改过 → 覆盖 → 记录基准 → reload → 备份 private/
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { BASELINE, PROFILE, readIfExists, semanticDiff } from "../drift";
@@ -59,4 +59,13 @@ writeFileSync(BASELINE, conf, { mode: 0o600 });
 const reload = run([SURGE, "reload"]);
 if (!reload.ok) fail(`已写入 ${PROFILE}，但 reload 失败：\n${reload.output}`);
 console.log(`已部署到 ${PROFILE} 并重载`);
-console.log("基准 private/state/last-deploy.conf 已更新，记得 bun run private:backup，否则换机器恢复后会误报漂移");
+
+// 基准变了要随私有层一起备份，否则换机器恢复后会误报漂移；备份失败不影响已完成的部署
+const retry = "基准 private/state/last-deploy.conf 已更新但未备份，稍后执行 bun run private:backup，否则换机器恢复后会误报漂移";
+if (!Bun.which("op")) {
+  console.warn(`未安装 1Password CLI（op）。${retry}`);
+} else {
+  const backup = run(["bash", join(import.meta.dir, "../../scripts/private-backup.sh")]);
+  if (backup.ok) console.log(backup.output.split("\n").at(-1));
+  else console.warn(`备份失败：\n${backup.output}\n${retry}`);
+}
