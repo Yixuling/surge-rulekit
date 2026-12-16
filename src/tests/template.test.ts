@@ -114,6 +114,11 @@ const LEGACY: { section: RegExp; key: string; value?: string; hint: string }[] =
   { section: /^General$/, key: "doh-skip-cert-verification", hint: "已改名 encrypted-dns-skip-cert-verification" },
   { section: /^General$/, key: "use-default-policy-if-wifi-not-primary", hint: "已改为 subnet-exp-wifi-always-match，含义取反" },
   { section: /^Tailscale /, key: "accept-incoming", hint: "已改名 allow-peer-access" },
+  ...["loglevel", "log-file-size-limit", "debug-cpu-usage", "debug-memory-usage"].map((key) => ({
+    section: /^General$/,
+    key,
+    hint: "Mac 6.13.0 起改为设备级诊断设置，配置里的值被忽略、保存时被删除",
+  })),
 ];
 
 function legacySyntax(conf: string): string[] {
