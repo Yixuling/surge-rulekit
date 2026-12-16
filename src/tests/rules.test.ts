@@ -10,6 +10,11 @@ const files = readdirSync(RULES).filter((f) => f.endsWith(".list")).sort();
 const ENTRY =
   /^((DOMAIN|DOMAIN-SUFFIX|DOMAIN-KEYWORD|DOMAIN-WILDCARD|IP-CIDR|IP-CIDR6|IP-ASN|URL-REGEX|USER-AGENT), \S+|PROCESS-NAME, [^,\s][^,]*[^,\s](, include-children)?)$/;
 
+test("每个规则集都列进 README", () => {
+  const readme = readFileSync(join(ROOT, "README.md"), "utf8");
+  for (const f of files) expect(readme, `README 缺 rules/${f}`).toContain(`rules/${f}`);
+});
+
 test("每个规则集：三行头部、分组标题、条目写法、无重复、单个尾部换行", () => {
   for (const f of files) {
     const text = readFileSync(join(RULES, f), "utf8");

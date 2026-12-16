@@ -8,10 +8,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # 与本机 mise 管理的 Bun 保持一致，升级本机后同步改这里
+      # 与本机共用 .tool-versions（mise 同样读它），升级 Bun 只改那一处
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.3
+          bun-version-file: .tool-versions
       - run: bun install --frozen-lockfile
       - run: bun x tsc --noEmit
       # 用 private.example/ 渲染模板并检查顺序约束；surge-cli 语法校验只能在本地 deploy 时做

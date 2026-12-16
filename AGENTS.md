@@ -4,7 +4,7 @@ Surge 个人配置与规则库。用法见 README（面向使用者）与 `docs/
 
 ## 工作流
 
-- 改配置只改 `Surge.tpl.conf` 或 `private/`，改完依次跑 `bun run render`、`bun test`、`surge-cli -c` 逐个校验 `dist/Surge.conf` 与根目录的 `Surge-*.conf`（render 不检查 Surge 语法）。`dist/` 是产物，勿手改
+- 改配置只改 `Surge.tpl.conf` 或 `private/`，改完依次跑 `bun run render`、`bun test`、`surge-cli -c` 逐个校验 `dist/Surge.conf` 与根目录的 `Surge-*.conf`（render 不检查 Surge 语法，`-c` 也不检查参数名，见下文实测行为）。`dist/` 是产物，勿手改
 - render 同时在根目录生成三份公开配置 `Surge-Single.conf`、`Surge-Dual.conf`、`Surge-Merged.conf`（单机场、双机场分开订阅、双机场合并订阅），由 `src/public.ts` 从模板转换、提交入库、勿手改。改模板后连同这三份一起提交，`bun test` 会检查两者同步；转换按模板原文匹配，模板措辞变了导致匹配不上时 render 直接报错，按报错同步 `src/public.ts`
 - **`bun run deploy` 必须先征得用户同意**：它会改写 iCloud 里正在运行的 `Surge.conf`（Mac 与 iOS 共用）并重载
 - 查 UI 或 iOS 上改过什么用 `bun run drift`（只读，滤掉 UI 保存造成的格式改写，只留语义差异）。deploy 因漂移停下时，先把要保留的部分回填进模板或 `private/`，drift 第二段确认已回填后再用 `--force`
@@ -15,7 +15,7 @@ Surge 个人配置与规则库。用法见 README（面向使用者）与 `docs/
 - `icons/*.png` 由 `bun run icons` 生成，勿手工出图。重建逐字节可复现，`git status` 里出现的图标就是像素真的变了；换来源或升级版本后要核对图标 diff
 - surge-cli 不在 PATH：`/Applications/Surge.app/Contents/Applications/surge-cli`
 
-surge-cli 实测行为（官方文档没写）：`test-policy` 对订阅节点静默无效，测延迟要用 `test-group "<地区 Smart 组名>"`，再读 HTTP API 的 `benchmark_results`；`test-all-policies` 并发高，可能出现假超时，下结论前先低并发复测。
+surge-cli 实测行为（官方文档没写）：`test-policy` 对订阅节点静默无效，测延迟要用 `test-group "<地区 Smart 组名>"`，再读 HTTP API 的 `benchmark_results`；`test-all-policies` 并发高，可能出现假超时，下结论前先低并发复测。`-c` 只查结构，写错或不存在的参数名（如 `bogus-param=true`）照样返回 OK；新参数的写法以 Surge 自带的示例为准，用 `rg -a '<参数名>' /Applications/Surge.app/Contents/MacOS/Surge` 查。
 
 ## 脱敏
 
@@ -25,9 +25,9 @@ surge-cli 实测行为（官方文档没写）：`test-policy` 对订阅节点�
 
 ## 约束与决策
 
-- **规则顺序**：约束在 `src/order.ts`（`ORDER` 成对约束 + `LEADING_RULE_SETS` 打头规则集（AdsPower 进程分流第一、Guard 拦截第二、微信第三） + `CATCH_ALL` 兜底规则集，所有非 DIRECT 的 RULE-SET 都须在兜底之前）。新增有顺序依赖的规则时，在 `ORDER` 里加一条 `[先, 后, 原因]` 并补测试
+- **规则顺序**：约束在 `src/order.ts`（`ORDER` 成对约束 + `LEADING_RULE_SETS` 打头规则集（顺序与原因见代码） + `CATCH_ALL` 兜底规则集，所有非 DIRECT 的 RULE-SET 都须在兜底之前）。新增有顺序依赖的规则时，在 `ORDER` 里加一条 `[先, 后, 原因]` 并补测试
 - **策略引用**：`[Rule]` 用到的策略、策略组成员、`include-other-group` 引用的组都须已定义，render 时由 `src/references.ts` 检查（CI 与 fork 没有 surge-cli，不能只靠 deploy 时的校验）
-- **rules/ 格式由测试强制**：`src/tests/rules.test.ts` 检查三行头部、条目写法与尾部换行，并核对模板引用的本仓库 `rules/`、`icons/` 文件都存在
+- **rules/ 格式由测试强制**：`src/tests/rules.test.ts` 检查三行头部、条目写法与尾部换行、每个规则集都列进 README，并核对模板引用的本仓库 `rules/`、`icons/` 文件都存在
 - **策略组选择按组名记忆**：可见组（如 `🚄 Static`、服务组）改名后，引用它的组会丢失当前选择、退回第一项，改名前先告知
 - **候选项顺序**：手写候选项总排在 `include-other-group` 引入项之前，重复项自动去重
 - **补规则不按流量排序**：`bun run audit`（流程见 `.claude/skills/rule-audit`）只用"本月出现过的域名 + `rule match` 命中 + 最近请求的发起应用"。Surge 按域名的流量统计在界面与 CLI 里都乱跳（实测 Surge Mac 6.10.0，空闲域名也在几 KB 与几十 MB 间变动，多次取最大值不收敛），按它排序曾把几乎不用的站点排到前面；也不为求访问频率在本地后台记录请求（等于积累访问记录）。常用与否由用户判断
