@@ -32,6 +32,7 @@ function common(t: string): string {
   t = sub(t, "耗蜂窝流量，适合不限量套餐\nall-hybrid   = true", "耗蜂窝流量，默认关闭，不限量套餐可以打开\nall-hybrid   = false");
   t = sub(t, "（Mac 6.13.0+，beta）。", "（Mac 6.13.0+，beta）；默认关闭，在意泄露再打开。");
   t = sub(t, /^vif-lockdown = true$/m, "vif-lockdown = false");
+  t = sub(t, "{{> private-general}}\n", "");
   t = sub(t, "{{> private-rules}}\n\n", "");
   t = sub(t, "[Host]\n{{> private-hosts}}\n", "[Host]\n");
   t = sub(t, "[Script]\n{{> private-scripts}}\n", "[Script]\n");
