@@ -1,3 +1,9 @@
 #!/usr/bin/env bash
-# 扫描全部暂存内容中的私有值。启用：bun run hooks
-exec bun "$(git rev-parse --show-toplevel)/src/cli/scan.ts" staged
+# 提交前：跑测试（模板与公开配置同步、规则格式等，约 0.1 秒），再扫描全部暂存内容中的私有值。启用：bun run hooks
+# 测试跑的是工作区而不是暂存区：只暂存一部分改动时，以 CI 结果为准
+root="$(git rev-parse --show-toplevel)"
+if ! (cd "$root" && bun test >/dev/null 2>&1); then
+  echo "bun test 未通过，已拒绝提交。运行 bun test 查看失败项；改过模板的先 bun run render" >&2
+  exit 1
+fi
+exec bun "$root/src/cli/scan.ts" staged

@@ -20,7 +20,7 @@ flowchart LR
 - **模板与私有值分离**：公开模板可以直接给别人参考，敏感值永远不进仓库
 - **规则顺序与引用检查**：`[Rule]` 段的先后依赖写成约束表，顺序被打乱时渲染直接报错；引用了未定义的策略或策略组同样报错，不必等 Surge 加载时才发现
 - **部署防覆盖**：部署前先校验语法，再比较 iCloud 里的配置有没有在 UI 或 iOS 上被改过，改过就停下并列出语义差异
-- **提交前防泄露**：pre-commit 与 commit-msg 两个 hook 用私有层的值扫描暂存内容和提交信息，命中即拒绝
+- **提交前检查**：pre-commit 先跑测试，再和 commit-msg 一起用私有层的值扫描暂存内容和提交信息，命中即拒绝；drift 与 deploy 打印差异时隐藏 MITM 证书与 HTTP API 密钥
 - **自维护规则集**：补[社区规则](../README.md#上游规则)没覆盖或更新滞后的域名，Apple Intelligence 那份与官方文档逐条对应
 - **可复现的图标**：16 个策略组图标由脚本生成，上游素材固定版本并校验 sha256，重建逐字节一致
 
@@ -84,7 +84,7 @@ bun run deploy   # 校验、检查漂移后写入 iCloud 并重载
 | `bun run audit [--speed 主机...]` | 只读列出本月落到 FINAL 的域名，供补规则参考；`--speed` 对比指定主机直连与走代理的首字节耗时 |
 | `bun test` | 单元测试（含用 `private.example/` 完整渲染一遍模板） |
 | `bun run icons [名称...]` | 重建全部或指定图标，并输出明暗双主题预览图 |
-| `bun run hooks` | 启用 `scripts/hooks/` 里的提交扫描，并建立 Claude Code 的 Surge 技能软链 |
+| `bun run hooks` | 启用 `scripts/hooks/` 里的提交前测试与扫描，并建立 Claude Code 的 Surge 技能软链 |
 | `bun run private:backup` / `private:restore` | 把 `private/` 打包存入 / 取回 1Password |
 
 ## 模板与私有层
