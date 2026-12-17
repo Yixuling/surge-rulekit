@@ -47,6 +47,26 @@ DOMAIN-SUFFIX, gemini.google
 DOMAIN-SUFFIX, notebooklm.google.com
 DOMAIN-SUFFIX, notebooklm.google
 
+# ===== Google Antigravity CLI (agy) =====
+# https://antigravity.google/docs/business/networking/ （Google 通用登录与存储域名沿用原分流）
+DOMAIN-SUFFIX, antigravity.google
+DOMAIN-SUFFIX, antigravity.google.com
+DOMAIN, antigravity-cli-auto-updater-974169037036.us-central1.run.app
+DOMAIN, cloudcode-pa.googleapis.com
+DOMAIN, daily-cloudcode-pa.googleapis.com
+DOMAIN, aicode.googleapis.com
+
+# 企业与 Google Cloud 项目的编排和模型推理接口
+DOMAIN, businessaicode.googleapis.com
+DOMAIN, businessaicode.us.rep.googleapis.com
+DOMAIN, businessaicode.eu.rep.googleapis.com
+DOMAIN, businessaicode.mtls.googleapis.com
+DOMAIN, aiplatform.googleapis.com
+DOMAIN-WILDCARD, *-aiplatform.googleapis.com
+DOMAIN, aiplatform.us.rep.googleapis.com
+DOMAIN, aiplatform.eu.rep.googleapis.com
+DOMAIN, aiplatform.mtls.googleapis.com
+
 # ===== Grok (xAI) =====
 DOMAIN-SUFFIX, grok.com
 DOMAIN-SUFFIX, grokusercontent.com
